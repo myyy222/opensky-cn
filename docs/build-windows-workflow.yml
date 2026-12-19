@@ -1,0 +1,23 @@
+name: Build Windows engine exe
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build engine with upstream packaging script
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File packaging\build_engine.ps1
+      - name: Zip artifact
+        shell: powershell
+        run: Compress-Archive -Path dist\opensky-engine -DestinationPath opensky-cn-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opensky-cn-windows
+          path: opensky-cn-windows.zip
